@@ -23,7 +23,7 @@ jobs:
             -O2 \
             3bu.m \
             -o 3buv1.dylib \
-            -framework Foundation -framework CoreMotion -framework HealthKit
+            -framework Foundation -framework UIKit -framework CoreMotion -framework HealthKit
           codesign -f -s - 3buv1.dylib
 
       - name: Upload 3buv1.dylib
