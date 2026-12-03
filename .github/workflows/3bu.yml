@@ -1,17 +1,3 @@
-name: Build 3bu
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
-
-jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
       - name: Compile and Sign 3bu.dylib
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
@@ -22,12 +8,12 @@ jobs:
             -fobjc-arc \
             -O2 \
             3bu.m \
-            -o 3bu.dylib \
+            -o 3buv1.dylib \
             -framework Foundation -framework CoreMotion -framework HealthKit
-          codesign -f -s - 3bu.dylib
+          codesign -f -s - 3buv1.dylib
 
-      - name: Upload 3bu.dylib
+      - name: Upload 3buv1.dylib
         uses: actions/upload-artifact@v4
         with:
-          name: 3bu
-          path: 3bu.dylib
+          name: 3buv1
+          path: 3buv1.dylib
