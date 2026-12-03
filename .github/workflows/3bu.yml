@@ -1,0 +1,31 @@
+name: Build 3bu
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compile 3bu.dylib
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -arch arm64 -arch arm64e \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=14.0 \
+            -dynamiclib \
+            -fobjc-arc \
+            3bu.m \
+            -o 3bu.dylib \
+            -framework Foundation -framework CoreMotion -framework HealthKit
+
+      - name: Upload 3bu.dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3bu
+          path: 3bu.dylib
