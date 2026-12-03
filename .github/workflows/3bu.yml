@@ -1,4 +1,18 @@
-      - name: Compile and Sign 3bu.dylib
+name: Build 3bu
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compile and Sign 3buv1.dylib
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           clang -arch arm64 -arch arm64e \
