@@ -12,7 +12,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Compile 3bu.dylib
+      - name: Compile and Sign 3bu.dylib
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           clang -arch arm64 -arch arm64e \
@@ -20,9 +20,11 @@ jobs:
             -miphoneos-version-min=14.0 \
             -dynamiclib \
             -fobjc-arc \
+            -O2 \
             3bu.m \
             -o 3bu.dylib \
             -framework Foundation -framework CoreMotion -framework HealthKit
+          codesign -f -s - 3bu.dylib
 
       - name: Upload 3bu.dylib
         uses: actions/upload-artifact@v4
