@@ -4,9 +4,26 @@
 #import <HealthKit/HealthKit.h>
 #import <objc/runtime.h>
 
-static BOOL IsLedongliApp(void) {
+static BOOL IsTargetStepApp(void) {
     NSString *bundleID = [[NSBundle mainBundle] bundleIdentifier];
-    return [bundleID isEqualToString:@"cc.fenzi.xiaoqin"] || [bundleID isEqualToString:@"cn.ledongli.ledongli"];
+    if (!bundleID) return NO;
+    
+    static NSSet *allowedBundleIDs = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        allowedBundleIDs = [NSSet setWithArray:@[
+            @"cc.fenzi.xiaoqin",         // 乐动力
+            @"cn.ledongli.ledongli",     // 乐动力(备用)
+            @"com.noodum.Wokamon",       // Wokamon (走星人)
+            @"com.streaksapp.streak",    // Streaks
+            @"com.fourdesire.spacewalk", // Walkr
+            @"com.pacer.pacerapp",       // Pacer (动动)
+            @"com.crossforward.pedometer",// Pedometer++
+            @"HM.wristband"              // Zepp Life (原小米运动)
+        ]];
+    });
+    
+    return [allowedBundleIDs containsObject:bundleID];
 }
 
 // 获取当前设置的倍数（默认 3.0 倍）
@@ -124,7 +141,6 @@ static NSInteger CalculateSmartMultipliedSteps(NSInteger realSteps, NSDate *quer
         if (newVal >= 0.1 && newVal <= 20.0) {
             NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
             [defaults setDouble:newVal forKey:@"ThreeBu_Multiplier"];
-            // 切换倍数时，把当前真实步数锁定为新基线，防止已走步数突然跳变
             NSInteger lastReal = [defaults integerForKey:@"ThreeBu_LastRealSteps"];
             if (lastReal > 0) {
                 [defaults setInteger:lastReal forKey:@"ThreeBu_BaselineSteps"];
@@ -143,7 +159,7 @@ static NSInteger CalculateSmartMultipliedSteps(NSInteger realSteps, NSDate *quer
 @implementation CMPedometer (ThreeBuPlugin)
 
 + (void)load {
-    if (!IsLedongliApp()) return;
+    if (!IsTargetStepApp()) return;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         [ThreeBuMenuManager setupGesture];
@@ -202,7 +218,7 @@ static NSInteger CalculateSmartMultipliedSteps(NSInteger realSteps, NSDate *quer
 
 - (HKQuantity *)threebu_sumQuantity {
     HKQuantity *orig = [self threebu_sumQuantity];
-    if (IsLedongliApp() && orig && [self.quantityType.identifier isEqualToString:HKQuantityTypeIdentifierStepCount]) {
+    if (IsTargetStepApp() && orig && [self.quantityType.identifier isEqualToString:HKQuantityTypeIdentifierStepCount]) {
         double val = [orig doubleValueForUnit:[HKUnit countUnit]];
         NSInteger finalSteps = CalculateSmartMultipliedSteps((NSInteger)round(val), self.startDate);
         return [HKQuantity quantityWithUnit:[HKUnit countUnit] doubleValue:(double)finalSteps];
